@@ -6,14 +6,14 @@ import { buildPulse, upcomingBills, cycleSpendingByCategory } from "./pulse.js";
 import { donutChart, lineChart } from "./charts.js";
 import { categoryName, categoryColor } from "./store.js";
 
-function verdictBanner(pulse, todayIso) {
+function verdictBanner(state, pulse, todayIso) {
   const v = pulse.verdict;
   if (v.safe) {
     return `<section class="verdict safe" aria-label="Safe until payday">
       <div class="verdict-heart" aria-hidden="true">♥</div>
       <div class="verdict-text">
         <h2>SAFE until payday — ${money(v.left)} left after every bill</h2>
-        <p>Next payday ${shortDate(pulse.cycle.nextPayday)} · ${money0(3425)} coming in. Every bill through Dec 3 is covered, with ${money(v.left)} to spare.</p>
+        <p>Next payday ${shortDate(pulse.cycle.nextPayday)} · ${money0(state.household.payAmount)} coming in. Every bill through ${shortDate(pulse.cycle.end)} is covered, with ${money(v.left)} to spare.</p>
       </div>
       <div class="verdict-days"><strong>${daysBetween(todayIso, pulse.cycle.nextPayday)}</strong><span>days to<br>payday</span></div>
     </section>`;
@@ -34,6 +34,7 @@ function pulseLine(pulse, todayIso) {
   const cols = pulse.rows
     .map((row) => {
       const isToday = row.day === todayIso;
+      const isBroke = row.balance < 0;
       const height = Math.max((row.balance / maxBal) * 100, 4);
       const chips = row.moves
         .map((m) => {
@@ -42,10 +43,10 @@ function pulseLine(pulse, todayIso) {
         })
         .join("");
       const names = row.moves.map((m) => escapeHtml(m.name)).join(" · ");
-      return `<div class="pulse-day${isToday ? " today" : ""}">
-        <div class="pulse-bar-wrap"><div class="pulse-bar" style="height:${height.toFixed(0)}%" title="Balance after ${shortDate(row.day)}: ${money(row.balance)}"></div></div>
+      return `<div class="pulse-day${isToday ? " today" : ""}${isBroke ? " broke" : ""}">
+        <div class="pulse-bar-wrap"><div class="pulse-bar" style="height:${height.toFixed(0)}%" title="Balance after ${shortDate(row.day)}: ${money(row.balance)}${isBroke ? " — money has run out" : ""}"></div></div>
         <div class="pulse-chips">${chips}</div>
-        <div class="pulse-date">${tinyDate(row.day)}${isToday ? ' <span class="today-tag">TODAY</span>' : ""}</div>
+        <div class="pulse-date">${tinyDate(row.day)}${isToday ? ' <span class="today-tag">TODAY</span>' : ""}${isBroke ? ' <span class="today-tag broke-tag">OUT</span>' : ""}</div>
         <div class="pulse-bal">${money0(row.balance)}</div>
         <div class="pulse-names">${names}</div>
       </div>`;
@@ -79,10 +80,10 @@ export function viewOverview(state, todayIso) {
     .join("");
   const linePoints = pulse.rows.map((r) => ({ label: tinyDate(r.day), value: r.balance }));
   return `
-  ${verdictBanner(pulse, todayIso)}
+  ${verdictBanner(state, pulse, todayIso)}
   <div class="stat-grid">
     <div class="stat"><span class="stat-label">Balance today</span><strong>${money(balanceNow)}</strong><span class="stat-sub">after all spending so far</span></div>
-    <div class="stat"><span class="stat-label">Spent this cycle</span><strong>${money(pulse.spent)}</strong><span class="stat-sub">Nov 20 – ${shortDate(todayIso)}</span></div>
+    <div class="stat"><span class="stat-label">Spent this cycle</span><strong>${money(pulse.spent)}</strong><span class="stat-sub">${shortDate(pulse.cycle.start)} – ${shortDate(todayIso)}</span></div>
     <div class="stat"><span class="stat-label">Bills still to pay</span><strong>${money(pulse.billsLeft)}</strong><span class="stat-sub">${plural(bills.length, "bill")} before payday</span></div>
     <div class="stat"><span class="stat-label">Next payday</span><strong>${shortDate(pulse.cycle.nextPayday)}</strong><span class="stat-sub">${money0(state.household.payAmount)} lands that morning</span></div>
   </div>

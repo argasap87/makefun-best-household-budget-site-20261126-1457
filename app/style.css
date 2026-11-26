@@ -97,6 +97,10 @@ a { color: var(--teal); }
 .pulse-line { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; min-width: 860px; }
 .pulse-day { border: 1px solid var(--line); border-radius: 10px; padding: 6px 4px; background: #fff; text-align: center; }
 .pulse-day.today { border: 2px solid var(--coral); background: #fff6f1; }
+.pulse-day.broke { border: 2px solid var(--coral); background: #fff1ea; }
+.pulse-day.broke .pulse-bar { background: var(--coral); }
+.pulse-day.broke .pulse-bal { color: var(--coral); }
+.broke-tag { background: var(--coral); }
 .pulse-bar-wrap { height: 60px; display: flex; align-items: flex-end; justify-content: center; }
 .pulse-bar { width: 72%; background: var(--teal); border-radius: 4px 4px 0 0; min-height: 3px; }
 .pulse-day.today .pulse-bar { background: var(--coral); }
